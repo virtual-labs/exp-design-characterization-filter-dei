@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Microwave Virtual Lab</title>
+<title>Ring Filter | Microwave Virtual Lab</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -421,18 +421,159 @@ body::after{display:none}   /* remove the sci-fi grid overlay */
 #fdinfo,#fd-sub{display:none}
 </style>
 
+<style id="mw-ring-filter-theme">/* Master: approved Microstripline, Electric Edge + Electric Blueprint. */
+:root{--bg:#f4f7fa;--card:#fff;--sur:#f5f8fb;--txt:#172d48;--muted:#65758a;--dim:#65758a;--blue:#2459d9;--bdr:#dce6ef;--bdr2:#cfdbe9;--sans:Inter,"Segoe UI",Arial,sans-serif;--mono:var(--sans)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font:13px/1.4 var(--sans);background:var(--bg);color:var(--txt);margin:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,select{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #548fff;outline-offset:2px}
+#topbar{position:relative;height:auto;min-height:56px;padding:8px 18px;gap:12px;justify-content:space-between;background:#fff;border:0;border-bottom:1px solid #dce6ee;box-shadow:0 2px 9px #263c550c}
+#topbar:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#143d80,#2764d7 55%,#26a7c3)}
+.mw-brand{display:flex;align-items:center;gap:9px;min-width:0}
+#topbar .logo-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;margin:0;background:#142b4c;color:#fff;border-radius:9px;font:780 20px/1 var(--sans);letter-spacing:-1.5px}
+#topbar .logo-badge span{color:#66d7f0}
+.mw-brandcopy{display:grid;gap:3px;line-height:1.15}
+.mw-brandcopy>span{font-size:11px;font-weight:600;color:#65748b}
+#topTitle{font:730 17px/1.15 var(--sans);letter-spacing:-.4px;color:#172d48}
+.topnav2{display:flex;gap:3px;align-items:stretch;height:auto}
+.tnav2{position:relative;display:flex;gap:5px;align-items:center;justify-content:center;font:600 12px/1.25 var(--sans);padding:8px 10px;background:none;color:#516178;border:0;border-radius:6px;white-space:nowrap}
+.tnav2.on{color:#1552aa;background:#edf4ff;border:0}
+.tnav2.on:after{content:'';position:absolute;bottom:0;left:10px;right:10px;height:2px;border-radius:4px;background:#2367cd}
+.tnav2 svg{width:15px;height:15px}
+.mw-concept-nav{display:flex;gap:5px;padding:5px;background:#fff;border:1px solid var(--bdr);border-radius:8px;margin:10px auto 0;width:calc(100% - 32px);max-width:980px}
+.mw-concept-nav button{border:0;padding:8px 12px;border-radius:6px;background:none;font:600 12px var(--sans);color:var(--muted);cursor:pointer}.mw-concept-nav button.on{background:#edf4ff;color:#1552aa}
+#shell,#modwrap,#subwrap{width:100%;min-width:0;min-height:0}
+#tab-design{width:100%;max-width:none;margin:0;align-self:stretch}
+#dsp{width:100%;max-width:1320px;min-width:0;margin:12px auto 0;padding:0 20px 12px;gap:0;overflow:visible}
+#dsTop{width:100%;min-width:0;display:grid;grid-template-columns:clamp(284px,24vw,316px) minmax(0,1fr);gap:14px;align-items:start}
+#mw-right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dpanel,#dsBottom{background:#fff;border:1px solid #dce6ef;border-radius:9px;box-shadow:0 2px 8px #263c5509;min-width:0}
+.dpanel-hdr{padding:12px 13px;min-height:43px;border-bottom:1px solid #e0e7ef;gap:7px}
+.dpanel-hdr h3{font:650 14px/1.3 var(--sans);color:#172d48;text-transform:none;margin:0}
+#panel-params h3{font-weight:700}
+.mw-slider-icon{color:#3f74bf;flex:none}
+#mw-status-badge{margin-left:auto;padding:4px 8px;border-radius:24px;background:#edf3f6;color:#456174;white-space:nowrap;font-size:10.5px;font-weight:600}
+#mw-status-badge[data-state=success]{background:#e3f4ec;color:#1b5e44}
+#mw-status-badge[data-state=stale]{background:#fff4da;color:#826019}
+#panel-params .dpanel-bdy{padding:0;display:flex;flex-direction:column;overflow:visible;min-height:0}
+.mw-param-scroll{padding:13px 12px;min-height:0}
+.mw-help{font-size:11px;line-height:1.45;color:#65758a;margin:0 0 12px}
+#dpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 9px}
+.mw-group{grid-column:1/-1;font:750 12px/1.4 var(--sans);color:#274865;margin-top:9px;padding-top:12px;border-top:1px solid #e3eaf2}
+.mw-group:first-child{margin-top:0;padding-top:0;border:0}
+.dpf{display:block;min-width:0}.dpf label{display:flex;min-height:unset;font:650 10.8px/1.3 var(--sans);color:#40566e;margin:0 0 5px;letter-spacing:0;gap:3px}
+.dpf .infoic{display:none}
+.dpf .dprow{display:flex;position:relative;width:100%;min-height:36px;background:#fff;border:1px solid #cfdbe9;border-radius:7px;overflow:hidden;flex:none}
+.dprow:focus-within{border-color:#77a5ec;box-shadow:0 0 0 2px #dbeaff}
+.dprow input,.dprow select{min-width:0;width:100%;padding:8px 7px;font:630 13px/1.25 var(--sans)!important;color:#234257!important;border:0;background:transparent;outline:none}
+.dprow input::-webkit-inner-spin-button,.dprow input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.dprow input[type=number]{appearance:textfield;-moz-appearance:textfield;padding-right:21px}
+.dpu{padding:0 6px;background:#f4f7fa;border-left:1px solid #e0e7ef;color:#65758a;font:500 10.5px var(--sans)}
+.dpu:empty{display:none}.dph{display:block;font:400 10.5px/1.4 var(--sans);color:#65758a;margin-top:4px}.dph:empty{display:none}
+.mw-step{position:absolute;right:var(--step-right,0px);top:2px;bottom:2px;width:20px;display:flex;flex-direction:column;opacity:0;transition:opacity .15s;background:#f5f8fc;border-radius:4px}
+.dprow:hover .mw-step,.dprow:focus-within .mw-step{opacity:1}
+.mw-step button{flex:1;min-height:0;padding:0;display:grid;place-items:center;border:0;background:transparent;color:#52718e;cursor:pointer}
+.mw-step button:hover{background:#dceaff;color:#174d9d}.mw-step svg{width:11px;height:10px}
+.mw-dock{padding:10px 12px;background:#fff;border-top:1px solid #dce6ef;flex:none}
+#runbtnRow{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:8px;margin:0}
+#runSimBtn,#resetBtn{min-height:40px;width:100%;font:650 12.5px var(--sans);border-radius:7px;white-space:normal}
+#runSimBtn{background:#2459d9;box-shadow:0 2px 6px #2459d920}
+#resetBtn{color:#294767;background:white;border:1px solid #cfdbe9}
+#simStatus{position:relative;display:flex!important;min-height:31px;align-items:center;flex-wrap:wrap;gap:4px;margin-top:7px;padding:6px 7px 6px 30px;border:1px solid #dce6ef;border-radius:6px;background:#f1f6f8;color:#3f6071;font:600 10.5px/1.4 var(--sans)}
+#simStatus>svg{display:none}#simStatus:before{content:'';position:absolute;left:8px;top:50%;transform:translateY(-50%);width:14px;height:14px;border:1.6px solid currentColor;border-radius:50%;background:radial-gradient(circle,currentColor 0 2px,transparent 2.4px)}
+#simStatus[data-state=success]:before{background:none}#simStatus[data-state=success]:after{content:'';width:6px;height:3px;position:absolute;left:12px;top:50%;transform:translateY(-65%) rotate(-45deg);border-left:1.6px solid currentColor;border-bottom:1.6px solid currentColor}
+#simStatus[data-state=success]{color:#23774f;background:#edf8f1}#simStatus[data-state=stale]{background:#fff8e8;color:#8a611a!important}
+#simStatus .ts{font-size:10px;margin-left:0}
+.mw-schematic{margin-left:auto;font-size:11px;font-weight:400;color:#65758a}
+#panel-geo .dpanel-bdy{display:block;padding:11px 13px 8px;overflow:visible}
+.mw-geo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mw-segments{display:inline-flex;padding:3px;gap:2px;background:#edf1f7;border:1px solid #d7e0eb;border-radius:8px}
+.mw-segments button{padding:8px 11px;background:none;border:0;border-radius:6px;font:600 12px var(--sans);color:#52677f;cursor:pointer}
+.mw-segments button.on{background:#2459d9;color:#fff;box-shadow:0 2px 5px #2459d929}
+#dimToggle{height:30px;font:600 11px var(--sans);letter-spacing:0;padding:0 9px}
+.mw-geo-surface{height:350px;display:grid;place-items:center;min-width:0;overflow:hidden;background-color:#f5f8fc;background-image:linear-gradient(#dce5f080 1px,transparent 1px),linear-gradient(90deg,#dce5f080 1px,transparent 1px);background-size:22px 22px;border:1px solid #dbe5f0;border-radius:9px}
+#mw-filter-3d,#filt-geo-svg{width:100%;height:100%;min-width:0;display:grid;place-items:center}
+#mw-filter-3d[data-view="3d"]{cursor:grab;touch-action:none}#mw-filter-3d:active{cursor:grabbing}
+#mw-filter-3d svg,#filt-geo-svg svg{width:100%;height:100%;max-height:100%;margin:0!important;font-family:var(--sans)}
+#filt-geo-svg text{font-family:var(--sans)!important}
+.mw-camera{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;color:#62768d;font-size:11px}
+.mw-camera>div{display:flex;gap:5px;margin-left:auto}
+.mw-camera button{width:30px;height:29px;padding:0;font:500 17px/1 var(--sans);border:1px solid #d5dfeb;border-radius:6px;color:#314d70;background:#fff;cursor:pointer}
+.mw-camera button:disabled{opacity:.45;cursor:default}
+.mw-caption{font-size:11px;font-weight:500;color:#40566e;margin-top:9px;line-height:1.6}
+.geo-legend{padding:7px 13px 11px;border:0;gap:8px 12px;flex-wrap:wrap;font-size:11px}
+.geo-legend .sw{width:11px;height:11px;border:1px solid #526b7d35}
+.geo-legend .mw-schematic{margin-left:0}
+#panel-live{height:auto!important}
+#panel-live .dpanel-bdy{padding:10px 12px;overflow:visible}
+#dplive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.lvrow{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid #dce6ef;background:#f5f8fc;border-radius:8px;padding:10px;min-width:0;min-height:65px}
+.lvrow.hi{border:1px solid #cfe0f0;background:#eef5fd}.lvic{display:none}.lvrow-lbl{font:600 12px/1.3 var(--sans);color:#52677f}
+.lvrow-val{font:650 19px/1.2 var(--sans);color:#21486f;white-space:normal;overflow-wrap:anywhere}.lvrow-val small{font:500 12px var(--sans)}
+#dsBottom{display:flex;gap:0;overflow:hidden}
+.mw-analysis-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:0 10px;border-bottom:1px solid #e0e7ef}
+.mw-analysis-tabs button{font:600 12.5px var(--sans);color:#5d7087;background:none;border:0;border-bottom:2px solid transparent;padding:10px 8px;cursor:pointer}
+.mw-analysis-tabs button.on{color:#2459d9;border-bottom-color:#2459d9}
+#dsBottom .rpanel{border:none;border-radius:0;min-height:310px;min-width:0}
+#dsBottom .rpanel .dpanel-hdr h3{font-size:13px}
+#dsBottom .rpanel-bdy canvas{max-height:340px}
+#dsBottom .rpanel-bdy{min-height:290px}
+#dsBottom .smith-row{width:100%;justify-content:center;flex-wrap:wrap}
+#dsBottom .smith-row svg{max-width:420px;min-width:180px}
+#fdsbar{flex-wrap:wrap}#fdrng{min-width:120px}
+#dsFooter{font-size:11px;line-height:1.5;margin:0}
+@media(min-width:1280px){#dplive{grid-template-columns:repeat(4,minmax(0,1fr))}.lvrow-val{font-size:21px}}
+@media(min-width:900px) and (min-height:420px){#tab-design{overflow:hidden;min-height:0}#dsp{flex:1;min-height:0;overflow:hidden}#dsTop{flex:1;min-height:0;height:100%;align-items:stretch}#panel-params{height:100%;min-height:0}#panel-params .dpanel-bdy{flex:1;min-height:0;overflow:hidden}.mw-param-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}#mw-right{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:5px;padding-bottom:4px}#mw-right>*{flex-shrink:0}.mw-param-scroll,#mw-right{scrollbar-width:thin;scrollbar-color:#bccdde transparent}}
+@media(max-width:899px),(max-height:419px){html,body{height:auto;min-height:100%;overflow:visible}#shell,#modwrap,#subwrap,#tab-design,#dsp{overflow:visible;flex:none}#dsTop{grid-template-columns:1fr}#panel-params{height:auto}#mw-right{height:auto}#dsp{padding:0 12px 18px}#panel-params .dprow input,#panel-params select{font-size:16px!important}}
+@media(max-width:620px){#topbar{flex-wrap:wrap;padding:7px 12px}.topnav2{width:100%;justify-content:space-between;overflow-x:auto}.tnav2{padding:7px 6px;font-size:11px}.tnav2 svg{width:13px}.mw-geo-surface{height:285px}.mw-segments button{padding:7px 8px;font-size:11px}#dplive{grid-template-columns:repeat(2,minmax(0,1fr))}.lvrow-val{font-size:17px}.mw-schematic{font-size:10px}.mw-analysis-tabs button{font-size:11px;padding:9px 6px}}
+@media(pointer:coarse){.mw-step{opacity:1;width:25px}.dprow input[type=number]{padding-right:27px}.mw-camera button{width:40px;height:40px}}
+/* Keep result cards, education pages and chart annotations in the master typography. */
+.shero h1,.sh2{font-family:var(--sans)}
+#sp-stats .stl{font:600 12px/1.3 var(--sans);text-transform:none;letter-spacing:0}
+#sp-stats .stv{font:650 21px/1.2 var(--sans)}
+#sp-stats .stu{font:500 12px var(--sans)}
+#sp-stats .st{min-width:0;padding:9px 8px}
+#sp-stats>div{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#fdcvs text,#smithsvg text,#equiv-svg text{font-family:var(--sans)!important}
+@media(min-width:1280px){#sp-stats>div{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(max-width:620px){#sp-stats>div{grid-template-columns:repeat(2,minmax(0,1fr))!important}#sp-stats .stv{font-size:17px}.mw-dock #simStatus{min-height:34px}.mw-camera button{min-height:30px}}
+</style><style id="mw-icon-standard">
+/* Microwave Virtual Lab — shared icon specification v1.0.
+   Exact nav artwork from approved Microstripline; identical layout in all experiments. */
+svg[data-mw-nav-icon] {
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+  flex: 0 0 15px !important;
+  align-self: center;
+  vertical-align: middle;
+  color: inherit;
+}
+svg[data-mw-dp-icon] {
+  display: block !important;
+  width: 17px !important;
+  height: 15px !important;
+  flex: 0 0 17px !important;
+  align-self: center;
+  vertical-align: middle;
+  color: #3d64a8 !important;
+}
+@media (max-width: 620px) {
+  svg[data-mw-nav-icon] { display: none !important; }
+}
+</style>
 </head>
 <body>
 
 <div id="topbar">
-  <div class="logo-badge">μW</div>
-  <div id="topTitle">Microwave Virtual Lab</div>
-  <div class="topnav2">
-    <div class="tnav2" id="st-concept" onclick="switchTab('concept')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg> Concept</div>
-    <div class="tnav2" id="st-formula" onclick="switchTab('formula')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Formula</div>
-    <div class="tnav2 on" id="st-design" onclick="switchTab('design')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 7 12 9 6 13 18 15 12 22 12"/></svg> Design &amp; Simulation</div>
-    <div class="tnav2" id="st-why50" onclick="switchTab('why50')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3"/><line x1="12" y1="15.2" x2="12" y2="15.3"/></svg> Why 50 Ω?</div>
-  </div>
+  <div class="mw-brand"><div class="logo-badge">µ<span>W</span></div>
+  <div class="mw-brandcopy"><span>Microwave Virtual Lab</span><div id="topTitle">Ring Filter</div>
+  </div></div><div class="topnav2">
+    <button class="tnav2" id="st-concept" onclick="switchTab('concept')" type="button"><svg class="nav-icon mw-nav-icon" data-mw-nav-icon="concept" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2.5-6-2.5-9-1v15c3-1.5 6-1.5 9 1 3-2.5 6-2.5 9-1V5c-3-1.5-6-1.5-9 1v15"/></svg> Concept</button>
+    <button class="tnav2" id="st-why50" onclick="switchTab('why50')" type="button"><svg class="nav-icon mw-nav-icon" data-mw-nav-icon="why50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg> Why 50 Ω?</button>
+  <button class="tnav2 on" id="st-design" onclick="switchTab('design')" type="button"><svg class="nav-icon mw-nav-icon" data-mw-nav-icon="design" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/></svg> Design and Simulation</button>
+    </div>
 </div>
 
 <div id="shell">
@@ -441,12 +582,13 @@ body::after{display:none}   /* remove the sci-fi grid overlay */
 
     <!-- CONCEPT TAB -->
     <div class="sp on" id="tab-concept">
-      <div class="cpg" id="concept-body"></div>
+      <div class="mw-concept-nav"><button type="button" onclick="switchTab('concept')" class="on">Concept</button><button type="button" onclick="switchTab('formula')">Formulas</button></div><div class="cpg" id="concept-body"></div>
     </div>
 
     <!-- FORMULA TAB -->
     <div class="sp" id="tab-formula">
-      <div class="cpg" id="formula-body"></div>
+      <div class="mw-concept-nav"><button type="button" onclick="switchTab('concept')">Concept</button><button class="on" id="st-formula" onclick="switchTab('formula')" type="button">Formulas</button>
+    </div><div class="cpg" id="formula-body"></div>
     </div>
 
     <!-- WHY 50 OHM TAB — theory + formula combined on a single page -->
@@ -462,91 +604,80 @@ body::after{display:none}   /* remove the sci-fi grid overlay */
         <div id="dsTop">
           <!-- PANEL 1: DESIGN PARAMETERS -->
           <div class="dpanel" id="panel-params">
-            <div class="dpanel-hdr"><span class="pnum">1</span><h3>Design Parameters</h3></div>
+            <div class="dpanel-hdr"><svg class="mw-dp-icon" data-mw-dp-icon="design-parameters" viewBox="0 0 17 15" fill="none" aria-hidden="true" focusable="false"><path d="M0.75 2H16.25M0.75 7.5H16.25M0.75 13H16.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="6" cy="2" r="2" fill="currentColor"/><circle cx="13" cy="7.5" r="2" fill="currentColor"/><circle cx="8" cy="13" r="2" fill="currentColor"/></svg><h3>Design Parameters</h3><span id="mw-status-badge">No results yet</span></div>
             <div class="dpanel-bdy">
-              <input type="hidden" id="fs1" value="1.8">
+              <div class="mw-param-scroll"><p class="mw-help">Use the step arrows or ↑/↓ keys to adjust values. Live design values update as you edit; run the simulation for analysis.</p><input type="hidden" id="fs1" value="1.8">
               <input type="hidden" id="fs2" value="3.0">
               <input type="hidden" id="fpts" value="201">
               <div id="dpgrid"></div>
               <div id="dpwarn" class="ib" style="display:none;margin:10px 0 0"></div>
-              <div id="runbtnRow">
-                <button id="runSimBtn" onclick="runSimulation()"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="none"><polygon points="6 3 20 12 6 21 6 3"/></svg> Run Simulation</button>
-                <button id="resetBtn" onclick="resetDesign()" title="Reset to defaults"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
+              </div><div class="mw-dock"><div id="runbtnRow">
+                <button id="runSimBtn" onclick="runSimulation()"><svg viewbox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="none"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg> Run Simulation</button>
+                <button id="resetBtn" onclick="resetDesign()" title="Reset to defaults">Reset</button>
               </div>
-              <div id="simStatus"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Simulation Completed Successfully <span class="ts" id="simTs"></span></div>
-            </div>
+              <div id="simStatus" role="status">Ready to run</div>
+            </div></div>
           </div>
 
           <!-- PANEL 2: LIVE GEOMETRY VIEW -->
-          <div class="dpanel" id="panel-geo">
-            <div class="dpanel-hdr">
-              <span class="pnum">2</span><h3>Live Geometry View</h3>
-              <div class="dpanel-tools">
-                <div class="dtool dtool-dim" id="dimToggle" title="Toggle dimension annotations" onclick="toggleFiltDims()"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg> DIMS</div>
-              </div>
-            </div>
-            <div class="dpanel-bdy"><div id="filt-geo-svg" style="width:100%"></div></div>
-            <div class="geo-legend">
-              <div class="lg"><span class="sw" style="background:linear-gradient(135deg,#f4c493,#c9782f 55%,#7a4218)"></span>Copper (Microstrip)</div>
-              <div class="lg"><span class="sw" style="background:linear-gradient(135deg,#173822,#0a1e13)"></span>Substrate (FR4)</div>
-            </div>
-          </div>
-
           <!-- PANEL 3: LIVE DESIGN VALUES -->
+          <div id="mw-right"><div class="dpanel" id="panel-geo">
+            <div class="dpanel-hdr">
+              <h3>Geometry preview</h3>
+              <span class="mw-schematic">Illustrative schematic</span></div>
+            <div class="dpanel-bdy"><div class="mw-geo-bar"><div class="mw-segments" role="group" aria-label="Geometry views"><button type="button" data-view="3d">3D View</button><button type="button" data-view="top">Top View</button><button type="button" data-view="cross">Cross-section</button></div><div class="dpanel-tools">
+                <button class="dtool dtool-dim" id="dimToggle" title="Toggle dimension annotations" onclick="toggleFiltDims()" type="button">Dimensions</button>
+              </div>
+            </div><div class="mw-geo-surface"><div id="mw-filter-3d" tabindex="0" role="group" aria-label="Rotatable filter geometry"></div><div id="filt-geo-svg" style="width:100%"></div></div><div class="mw-camera"><span id="mw-camera-note">Drag or use arrow keys to rotate</span><div><button type="button" data-camera="out" aria-label="Zoom out">−</button><button type="button" data-camera="in" aria-label="Zoom in">+</button><button type="button" data-camera="reset" aria-label="Reset view">↺</button></div></div><div id="mw-geo-caption" class="mw-caption"></div></div>
+            <div class="geo-legend"><div class="lg"><span class="sw" style="background:#d6a44b"></span>Copper</div><div class="lg"><span class="sw" style="background:#c9e8e6"></span>Substrate</div><div class="lg"><span class="sw" style="background:#a88555"></span>Ground plane</div><span class="mw-schematic">Coupling gaps and thickness exaggerated for clarity.</span></div></div>
+
           <div class="dpanel" id="panel-live">
-            <div class="dpanel-hdr"><span class="pnum">3</span><h3>Live Design Values</h3></div>
+            <div class="dpanel-hdr"><h3>Live design values</h3><span class="mw-schematic">Updates as you edit</span></div>
             <div class="dpanel-bdy"><div id="dplive"></div></div>
           </div>
-        </div>
-
-        <!-- BOTTOM ROW: 5 result panels -->
         <div id="dsBottom">
-          <div class="row-top3">
-            <div class="rpanel" id="panel-sparam">
-              <div class="dpanel-hdr"><span class="pnum">4</span><h3>S-Parameters (Magnitude)</h3></div>
+          <div class="dpanel-hdr"><h3>Results &amp; Analysis</h3></div><div class="mw-analysis-tabs" role="tablist" aria-label="Analysis views"><button type="button" role="tab" data-panel="panel-sparam" aria-controls="panel-sparam">S-parameters</button><button type="button" role="tab" data-panel="panel-vswr" aria-controls="panel-vswr">VSWR</button><button type="button" role="tab" data-panel="panel-smith" aria-controls="panel-smith">Smith Chart</button><button type="button" role="tab" data-panel="panel-equiv" aria-controls="panel-equiv">Equivalent Circuit</button><button type="button" role="tab" data-panel="panel-field" aria-controls="panel-field">Field Distribution</button></div><div class="rpanel" id="panel-sparam" role="tabpanel">
+              <div class="dpanel-hdr"><h3>S-Parameters (Magnitude)</h3></div>
               <div class="rpanel-bdy">
                 <div id="sp-sub" style="display:none"></div>
                 <div id="sp-stats" style="display:none"></div>
                 <canvas id="ch-s11"></canvas>
                 <div class="chart-footer"><div class="rp-legend"><span class="lg"><span class="ln" style="background:#1d5da8"></span>|S21|</span><span class="lg"><span class="ln" style="background:#c23b3b"></span>|S11|</span></div><div class="center-chip" id="sp-center"></div></div>
-                <div class="idle-ov" id="idle-sparam"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 7 12 9 6 13 18 15 12 22 12"/></svg><div class="idle-t">Run Simulation to see the S-parameter response</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
+                <div class="idle-ov" id="idle-sparam"><svg viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 7 12 9 6 13 18 15 12 22 12"></polyline></svg><div class="idle-t">Run Simulation to see the S-parameter response</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
               </div>
             </div>
 
-            <div class="rpanel" id="panel-vswr">
-              <div class="dpanel-hdr"><span class="pnum">5</span><h3 id="h4-vswr">VSWR</h3></div>
+            <div class="rpanel" id="panel-vswr" role="tabpanel" hidden="">
+              <div class="dpanel-hdr"><h3 id="h4-vswr">VSWR</h3></div>
               <div class="rpanel-bdy"><canvas id="ch-vswr"></canvas>
                 <div class="chart-footer"><div></div><div class="center-chip" id="vswr-center"></div></div>
-                <div class="idle-ov" id="idle-vswr"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-6 4 4 4-8"/></svg><div class="idle-t">Run Simulation to see the VSWR curve</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
+                <div class="idle-ov" id="idle-vswr"><svg viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 14l4-6 4 4 4-8"></path></svg><div class="idle-t">Run Simulation to see the VSWR curve</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
               </div>
             </div>
 
-            <div class="rpanel" id="panel-smith">
-              <div class="dpanel-hdr"><span class="pnum">6</span><h3>Smith Chart</h3></div>
+            <div class="rpanel" id="panel-smith" role="tabpanel" hidden="">
+              <div class="dpanel-hdr"><h3>Smith Chart</h3></div>
               <div class="rpanel-bdy">
                 <div class="smith-row">
-                  <svg id="smithsvg" viewBox="0 0 300 300"></svg>
+                  <svg id="smithsvg" viewbox="0 0 300 300"></svg>
                   <div id="smithLegend" class="smith-legend"></div>
                 </div>
-                <div class="idle-ov" id="idle-smith"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/></svg><div class="idle-t">Run Simulation to see the Smith chart locus</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
+                <div class="idle-ov" id="idle-smith"><svg viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18"></path></svg><div class="idle-t">Run Simulation to see the Smith chart locus</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
               </div>
             </div>
-          </div>
-
-          <div class="row-bot2">
-            <div class="rpanel" id="panel-equiv">
-              <div class="dpanel-hdr"><span class="pnum">7</span><h3 id="equiv-title">Equivalent Circuit</h3></div>
+          <div class="rpanel" id="panel-equiv" role="tabpanel" hidden="">
+              <div class="dpanel-hdr"><h3 id="equiv-title">Equivalent Circuit</h3></div>
               <div id="equiv-subtitle"></div>
               <div class="rpanel-bdy">
-                <svg id="equiv-svg" viewBox="0 0 700 165" style="width:100%;height:165px;background:#ffffff;border:1px solid var(--bdr);border-radius:6px;display:block"></svg>
+                <div style="overflow-x:auto"><svg id="equiv-svg" viewbox="0 0 700 165" style="width:100%;height:165px;background:#ffffff;border:1px solid var(--bdr);border-radius:6px;display:block"></svg></div>
                 <div id="equiv-vals" class="equiv-vals-box"></div>
-                <div class="idle-ov" id="idle-equiv"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg><div class="idle-t">Run Simulation to see the equivalent circuit values</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
+                <div class="idle-ov" id="idle-equiv"><svg viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 9h6v6H9z"></path></svg><div class="idle-t">Run Simulation to see the equivalent circuit values</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
               </div>
             </div>
 
-            <div class="rpanel" id="panel-field">
+            <div class="rpanel" id="panel-field" role="tabpanel" hidden="">
               <div class="dpanel-hdr">
-                <span class="pnum">8</span><h3>Field Distribution</h3>
+                <h3>Field Distribution</h3>
                 <select id="fdModeSel" onchange="setFiltFieldMode(this.value)"><option value="E">Electric Field (E)</option><option value="H">Magnetic Field (H)</option></select>
               </div>
               <div class="rpanel-bdy">
@@ -560,18 +691,20 @@ body::after{display:none}   /* remove the sci-fi grid overlay */
                   <input type="range" id="fdrng" min="0" max="100" value="50">
                   <div id="fd-sub"></div>
                   <div id="fdinfo"></div>
-                  <button id="fdPlayBtn" onclick="toggleFdPlay()"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
-                  <button id="fdStepBtn" onclick="fdStep()"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2.5" height="16"/></svg></button>
+                  <button id="fdPlayBtn" onclick="toggleFdPlay()"><svg viewbox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg></button>
+                  <button id="fdStepBtn" onclick="fdStep()"><svg viewbox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none"><polygon points="5 4 15 12 5 20 5 4"></polygon><rect x="17" y="4" width="2.5" height="16"></rect></svg></button>
                 </div>
-                <div class="idle-ov" id="idle-field"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12h4M18 12h4M12 2v4M12 18v4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><div class="idle-t">Run Simulation to see the field distribution</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
+                <div class="idle-ov" id="idle-field"><svg viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M2 12h4M18 12h4M12 2v4M12 18v4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"></path></svg><div class="idle-t">Run Simulation to see the field distribution</div><button class="idle-b" onclick="runSimulation()">Run Simulation</button></div>
               </div>
             </div>
           </div>
-        </div>
 
         <div id="dsFooter">ℹ️ This simulator uses analytical and circuit-level models for educational purposes. It is not a full-wave EM simulator.</div>
 
-      </div><!-- dsp -->
+      </div></div>
+
+        <!-- BOTTOM ROW: 5 result panels -->
+        </div><!-- dsp -->
     </div><!-- tab-design -->
 
   </div><!-- subwrap -->
@@ -1881,6 +2014,14 @@ function drawEquivCircuit(mode, params){
   var valsDiv = document.getElementById('equiv-vals');
   if(!svg) return;
   svg.innerHTML = '';
+  if(mode !== 'filt'){
+    svg.setAttribute('viewBox','0 0 700 165');
+    svg.style.height='165px';
+    svg.style.aspectRatio='';
+    svg.style.minWidth='';
+    svg.removeAttribute('role');
+    svg.removeAttribute('aria-label');
+  }
   var NS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs, txt){
     var e = document.createElementNS(NS, tag);
@@ -2040,70 +2181,119 @@ function drawEquivCircuit(mode, params){
     valsDiv.innerHTML = 'R_eq = '+R.toFixed(5)+' \u03a9 &nbsp;|&nbsp; L_eq = '+L.toFixed(3)+' nH &nbsp;|&nbsp; C_eq = '+C.toFixed(1)+' fF &nbsp;|&nbsp; C_gap = '+Cg.toFixed(2)+' fF &nbsp;|&nbsp; f\u2080 = '+f0.toFixed(4)+' GHz &nbsp;|&nbsp; Q_u = '+params.Qu.toFixed(0)+' &nbsp;|&nbsp; Q_L = '+params.QL.toFixed(1);
 
   } else if(mode === 'filt'){
-    // N-pole coupled-ring BPF: chain of shunt RLC (ring) resonators linked by series coupling caps
-    var N=params.N;
-    var fsScale = N>=3 ? 0.8 : 1; // N=3 packs one more resonator into the same width, so labels scale down slightly to avoid crowding
-    function capacitorH(x,y,lbl,val){
-      line(x-17,y,x-4,y,'#1d5da8',2.6);
-      line(x-4,y-14,x-4,y+14,'#1d5da8',3);
-      line(x+4,y-14,x+4,y+14,'#1d5da8',3);
-      line(x+4,y,x+17,y,'#1d5da8',2.6);
-      label(x,y-27,lbl,'#1d5da8',14*fsScale,'middle');
-      label(x,y+32,val,'#1d5da8',12.5*fsScale,'middle');
-    }
-    function inductorV(x,y0,y1,lbl,val){
-      var h=y1-y0, n=4, seg=h/n, path='M'+x+','+y0;
-      for(var i=0;i<n;i++){ path+=' Q'+(x+15)+','+(y0+i*seg+seg/2)+' '+x+','+(y0+(i+1)*seg); }
-      el('path',{d:path,fill:'none',stroke:'#6d4dc7','stroke-width':2.4});
-      label(x-34*fsScale,(y0+y1)/2,lbl,'#6d4dc7',14*fsScale,'middle');
-      label(x-34*fsScale,(y0+y1)/2+16,val,'#6d4dc7',12.5*fsScale,'middle');
-    }
-    var Leq=params.Leq, Ceq=params.Ceq, Cio=params.Cio, C12=params.C12, f0=params.f0;
-    document.getElementById('equiv-title').textContent = N+'-pole Coupled-Ring BPF';
-    var gChips = '';
-    (params.g||[]).forEach(function(gv, i){
-      if(i===0) return; // g[0] is unused (1-indexed prototype array); skip
-      gChips += '<span class="chip g">g'+i+' = '+gv.toFixed(4)+'</span>';
+    // Display only: draw the ideal J-inverter / parallel RLC topology
+    // used by filtNetworkS(). The simulation engine and synthesis are unchanged.
+    var N=params.N, Leq=params.Leq, Ceq=params.Ceq, f0=params.f0;
+    var omega0=2*Math.PI*f0*1e9;
+    // Existing coupling capacitances encode J/omega0; they are not standalone
+    // series capacitors in the actual network. Convert only for diagram labels.
+    var Jio=omega0*params.Cio*1e-15;
+    var Jinter=omega0*params.C12*1e-15;
+    var Rp=params.Qu/(omega0*Ceq*1e-15); // same shunt loss as filtNetworkS()
+    var rText=Rp>=1000?(Rp/1000).toFixed(2)+' kΩ':Rp.toFixed(2)+' Ω';
+    var width=N===3?1260:960, height=276;
+    var left=40, right=width-40, sy=62, topY=112, groundY=214;
+    var step=(right-left)/(N+1), wire='#63758a';
+    var blue='#1d5da8', purple='#6d4dc7', copper='#a75e22';
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label',N+'-pole coupled-ring bandpass filter with '+(N+1)+' ideal admittance inverters and '+N+' parallel RLC resonators connected to common reference ground.');
+    svg.style.height='auto';
+    svg.style.aspectRatio=width+' / '+height;
+    svg.style.minWidth=N===3?'990px':'750px';
+
+    document.getElementById('equiv-title').textContent=N+'-pole Coupled-Ring BPF — Lumped Equivalent Circuit';
+    var gChips='';
+    (params.g||[]).forEach(function(gv,i){
+      if(i===0) return; // g0=1 normalized source
+      gChips+='<span class="chip g">g'+i+' = '+gv.toFixed(4)+'</span>';
     });
-    document.getElementById('equiv-subtitle').innerHTML =
-      '<span class="eq-desc">Shunt resonators, capacitive coupling</span>'
-      + '<span class="chip">f\u2080 = '+f0.toFixed(4)+' GHz</span>'
-      + gChips;
-    var sy=42, gy=140, x0=45, x1=655, seg=(x1-x0)/(N+1);
-    port(18,sy,'P1'); line(23,sy,x0,sy);
-    var lastX=x0;
+    document.getElementById('equiv-subtitle').innerHTML=
+      '<span class="eq-desc">Ideal admittance (J) inverters · shunt RLC resonators · near f₀</span>'
+      +'<span class="chip">f₀ = '+f0.toFixed(4)+' GHz</span>'+gChips;
+
+    function dot(x,y){ el('circle',{cx:x,cy:y,r:3.1,fill:wire}); }
+    function inverter(x,i,J){
+      var name='J'+'₀₁₂₃₄'[i]+'₀₁₂₃₄'[i+1];
+      var blockW=82, blockH=38;
+      el('rect',{x:x-blockW/2,y:sy-blockH/2,width:blockW,height:blockH,rx:4,fill:'#eef5fc',stroke:blue,'stroke-width':1.8});
+      label(x,sy+5,name,blue,17,'middle');
+      label(x,sy+34,(J*1e3).toFixed(3)+' mS',blue,12,'middle');
+    }
+    function parallelTank(x,i){
+      // A common upper node and lower rail make all three elements parallel.
+      var lx=x-93, cx=x, rx=x+93;
+      line(x,sy,x,topY,wire,1.7);
+      dot(x,sy);
+      line(lx,topY,rx,topY,wire,1.7);
+      dot(x,topY);
+      line(lx,topY,lx,130,wire,1.7);
+      var path='M'+lx+',130';
+      for(var a=0;a<4;a++) path+=' Q'+(lx-15)+','+(137+a*14)+' '+lx+','+(144+a*14);
+      el('path',{d:path,fill:'none',stroke:purple,'stroke-width':2.3,'stroke-linecap':'round'});
+      line(lx,186,lx,groundY,wire,1.7);
+      label(lx+15,151,'L_eq',purple,12.5,'start');
+      label(lx+15,166,Leq.toFixed(3)+' nH',purple,11.5,'start');
+
+      line(cx,topY,cx,151,wire,1.7);
+      line(cx-12,151,cx+12,151,blue,2.6);
+      line(cx-12,161,cx+12,161,blue,2.6);
+      line(cx,161,cx,groundY,wire,1.7);
+      label(cx+17,151,'C_eq',blue,12.5,'start');
+      label(cx+17,166,Ceq.toFixed(1)+' fF',blue,11.5,'start');
+
+      line(rx,topY,rx,130,wire,1.7);
+      var zig='M'+rx+',130';
+      for(var z=0;z<8;z++) zig+=' L'+(rx+(z%2===0?-7:7))+','+(134+z*6);
+      zig+=' L'+rx+',182';
+      el('path',{d:zig,fill:'none',stroke:copper,'stroke-width':2.1,'stroke-linecap':'round','stroke-linejoin':'round'});
+      line(rx,182,rx,groundY,wire,1.7);
+      label(rx+13,151,'R_p',copper,12.5,'start');
+      label(rx+13,166,rText,copper,11.5,'start');
+
+      [lx,cx,rx].forEach(function(xx){ dot(xx,groundY); });
+      label(x,sy-25,'Ring '+(i+1),blue,15,'middle');
+    }
+
+    // Continuous main signal path, with each inverter replacing a section
+    // of the wire. Both port terminals are electrically connected.
+    var last=left+6;
+    port(left,sy,'P1');
     for(var k=0;k<=N;k++){
-      var capX=x0+seg*k+seg/2;
-      var isEnd=(k===0||k===N);
-      line(lastX,sy,capX-16,sy);
-      capacitorH(capX,sy,isEnd?'C_io':'C_'+k+(k+1),(isEnd?Cio:C12).toFixed(2)+'fF');
-      lastX=capX+16;
+      var jx=left+step*(k+0.5);
+      line(last,sy,jx-41,sy,wire,1.7);
+      inverter(jx,k,(k===0||k===N)?Jio:Jinter);
+      last=jx+41;
       if(k<N){
-        var resX=x0+seg*(k+1);
-        line(lastX,sy,resX,sy);
-        lastX=resX;
-        line(resX,sy,resX,sy+12);
-        var br=20*fsScale;
-        line(resX-br,sy+12,resX+br,sy+12);
-        inductorV(resX-br,sy+12,gy-6,'L_eq',Leq.toFixed(3)+'nH');
-        capacitor(resX+br,(sy+12+gy-6)/2,'C_eq',Ceq.toFixed(1)+'fF',fsScale);
-        line(resX-br,gy-6,resX-br,gy); line(resX+br,gy-6,resX+br,gy);
-        label(resX,sy-17,'Ring '+(k+1),'#1d5da8',14*fsScale,'middle');
+        var nodeX=left+step*(k+1);
+        line(last,sy,nodeX,sy,wire,1.7);
+        last=nodeX;
       }
     }
-    line(lastX,sy,x1+10,sy); port(x1+30,sy,'P2');
-    el('line',{x1:22,y1:gy,x2:x1+10,y2:gy,stroke:'#63708a','stroke-width':1,'stroke-dasharray':'3,3'});
-    label((x0+x1)/2,gy+20,'Reference ground','#63708a',12,'middle');
-    valsDiv.innerHTML = [
-      ['N', N],
-      ['L_eq', Leq.toFixed(3)+' nH'],
-      ['C_eq', Ceq.toFixed(1)+' fF'],
-      ['C_io', Cio.toFixed(2)+' fF'],
-      ['C_12', C12.toFixed(2)+' fF'],
-      ['k\u2081\u2082', params.k12.toFixed(4)],
-      ['Q_u', params.Qu.toFixed(0)],
-      ['Q_ext', params.Qe.toFixed(1)],
-      ['BW', params.BW+' MHz']
+    line(last,sy,right-6,sy,wire,1.7);
+    port(right,sy,'P2');
+
+    // All shunt branches are terminated at one solid common ground.
+    line(left+12,groundY,right-12,groundY,wire,1.8);
+    for(var r=0;r<N;r++) parallelTank(left+step*(r+1),r);
+    var gx=width/2;
+    line(gx,groundY,gx,228,wire,1.7);
+    line(gx-15,228,gx+15,228,wire,1.7);
+    line(gx-10,234,gx+10,234,wire,1.7);
+    line(gx-5,240,gx+5,240,wire,1.7);
+    label(gx,260,'Common reference ground',wire,12,'middle');
+
+    valsDiv.innerHTML=[
+      ['N',N],
+      ['L_eq',Leq.toFixed(3)+' nH'],
+      ['C_eq',Ceq.toFixed(1)+' fF'],
+      ['R_p (parallel loss)',rText],
+      ['C_io (J/ω₀ equivalent)',params.Cio.toFixed(2)+' fF'],
+      ['C_12 (J/ω₀ equivalent)',params.C12.toFixed(2)+' fF'],
+      ['k₁₂',params.k12.toFixed(4)],
+      ['Q_u',params.Qu.toFixed(0)],
+      ['Q_ext',params.Qe.toFixed(1)],
+      ['BW',params.BW+' MHz']
     ].map(function(kv){
       return '<div class="ev"><div class="ev-l">'+kv[0]+'</div><div class="ev-v">'+kv[1]+'</div></div>';
     }).join('');
@@ -2986,5 +3176,166 @@ window.addEventListener('load', function(){
   openMod('filt');
 });
 </script>
-</body>
+<script id="mw-ring-filter-ui">/* Presentation-only adapter. Original simulation script is retained verbatim. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+if(typeof Chart!=='undefined'&&Chart.defaults&&Chart.defaults.font){Chart.defaults.font.family='Inter, Segoe UI, Arial, sans-serif';}
+const steps={'dp-W':0.1,'dp-h':0.05,'dp-er':0.1,'dp-tand':0.001,'dp-f0f':0.05,'dp-bw':10,'dp-rip':0.05};
+function decorateFields(){
+ const grid=$('dpgrid');
+ const groups=[['Substrate & conductor',['dp-W','dp-h','dp-er','dp-tand']],['Filter specifications',['dp-f0f','dp-bw','dp-np','dp-rip']]];
+ groups.forEach(([name,ids])=>{
+  const field=$(ids[0]); if(!field)return;
+  const heading=document.createElement('div');heading.className='mw-group';heading.textContent=name;
+  grid.insertBefore(heading,field.closest('.dpf'));
+ });
+ all('.dpf',grid).forEach(field=>{
+  const input=field.querySelector('input,select');if(!input)return;
+  field.querySelector('label').htmlFor=input.id;
+  if(input.tagName==='SELECT')return;
+  const row=input.parentElement, unit=row.querySelector('.dpu'), step=steps[input.id]||1;
+  const buttons=document.createElement('div');buttons.className='mw-step';
+  function adjust(dir){
+   const raw=input.value.trim(), def=MODS[curMod].dpFields.find(f=>f.id===input.id);
+   const v=raw!==''&&Number.isFinite(Number(raw))?Number(raw):def.val;
+   input.value=String(Number(clamp(v+dir*step,Number(input.min),Number(input.max)).toFixed(6)));
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  for(const [dir,label] of [[1,'Increase'],[-1,'Decrease']]){
+   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label+' '+field.querySelector('label').textContent.trim());
+   b.innerHTML='<svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dir===1?'M2.5 7 L6 3.5 L9.5 7':'M2.5 3 L6 6.5 L9.5 3')+'"/></svg>';
+   b.addEventListener('click',()=>adjust(dir));buttons.append(b);
+  }
+  row.insertBefore(buttons,unit);
+  function offset(){buttons.style.right=(unit.offsetWidth||0)+'px';}
+  offset(); if(window.ResizeObserver)new ResizeObserver(offset).observe(unit);
+  input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();adjust(e.key==='ArrowUp'?1:-1);}});
+ });
+}
+const nativeRender=renderMod;renderMod=function(){nativeRender.apply(this,arguments);decorateFields();};
+const nativeSwitch=switchTab;switchTab=function(tab){nativeSwitch.apply(this,arguments);$('st-concept').classList.toggle('on',tab==='concept'||tab==='formula');['concept','why50','design'].forEach(t=>$('st-'+t).setAttribute('aria-current',(t===tab||(t==='concept'&&tab==='formula'))?'page':'false'));};
+syncPanelHeights=function(){
+ const st=$('simStatus'),badge=$('mw-status-badge');if(!st||!badge)return;
+ const state=st.dataset.state||'';
+ if(!state)st.textContent='Ready to run';
+ badge.dataset.state=state;
+ badge.textContent=state==='success'?'Results ready':state==='stale'?'Update needed':'No results yet';
+};
+// Preserve original labels, values, units, color categories and ordering.
+liveCard=function(lbl,val,unit,hi,col,idx){
+ return '<div class="lvrow'+(hi?' hi':'')+'"><div class="lvrow-lbl">'+esc(lbl)+'</div><div class="lvrow-val '+esc(col||'')+'">'+esc(val)+(unit?' <small>'+esc(unit)+'</small>':'')+'</div></div>';
+};
+let activePanel='panel-sparam';
+function selectPanel(id){
+ activePanel=id;
+ all('.mw-analysis-tabs button').forEach(b=>{
+  const active=b.dataset.panel===id;b.classList.toggle('on',active);b.setAttribute('aria-selected',String(active));$(b.dataset.panel).hidden=!active;
+ });
+ requestAnimationFrame(()=>{Object.keys(CH).forEach(k=>{if(CH[k]&&typeof CH[k].resize==='function'&&CH[k].canvas&&CH[k].canvas.offsetWidth)CH[k].resize();});});
+}
+all('.mw-analysis-tabs button').forEach(b=>b.addEventListener('click',()=>selectPanel(b.dataset.panel)));
+selectPanel(activePanel);
+let view='3d',yaw=-.27,pitch=.62,zoom=1,latest=null,drag=null;
+const mount=$('mw-filter-3d');
+const copper='#dca74e',cuEdge='#a77a31',blue='#275ab0',substrate='#c9e8e6';
+function geometry(p){
+ const r=45, w=clamp(p.W/Math.max(p.R,.001)*r,5,26),ro=r+w/2,ri=r-w/2;
+ const gap=clamp(p.g12/Math.max(p.R,.001)*r,12,30);
+ const io=clamp(p.g_io/Math.max(p.R,.001)*r,9,23),feed=34;
+ const span=p.N*2*ro+(p.N-1)*gap, left=-span/2, right=span/2;
+ const centers=Array.from({length:p.N},(_,i)=>left+ro+i*(2*ro+gap));
+ const endL=left-io-feed,endR=right+io+feed,by=ro+17,bx=endR+14;
+ const h=clamp(p.h/Math.max(p.R,.001)*r,5,22);
+ return {r,w,ro,ri,gap,io,feed,span,left,right,centers,endL,endR,by,bx,h};
+}
+function renderProjected(p){
+ if(!p||!mount)return;
+ const g=geometry(p),{r,w,ro,ri,gap,io,centers,endL,endR,by,bx,h,left,right}=g;
+ let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 350" role="img" aria-label="'+(view==='cross'?'Longitudinal cross-section':'3D schematic')+' of '+p.N+' coupled ring filter">';
+ const fmt=n=>Number(n.toFixed(2));
+ const txt=(x,y,t,size=13,anchor='middle')=>'<text x="'+fmt(x)+'" y="'+fmt(y)+'" fill="'+blue+'" font-size="'+size+'" font-weight="650" text-anchor="'+anchor+'" font-family="Inter,Segoe UI,Arial,sans-serif">'+esc(t)+'</text>';
+ if(view==='cross'){
+  const k=Math.min(790/(2*bx),2.1), X=x=>450+x*k, y=162, hh=Math.max(14,h*k),th=5;
+  s+='<rect x="'+X(-bx)+'" y="'+y+'" width="'+(2*bx*k)+'" height="'+hh+'" fill="'+substrate+'" stroke="#72a7ae"/><rect x="'+X(-bx)+'" y="'+(y+hh)+'" width="'+(2*bx*k)+'" height="5" fill="#a88555" stroke="#8c6b40"/>';
+  const strip=(a,b)=>'<rect x="'+X(a)+'" y="'+(y-th)+'" width="'+((b-a)*k)+'" height="'+th+'" fill="'+copper+'" stroke="'+cuEdge+'" stroke-width="1"/>';
+  s+=strip(endL,left-io)+strip(right+io,endR);
+  centers.forEach((c,i)=>{s+=strip(c-ro,c-ri)+strip(c+ri,c+ro);s+=txt(X(c),y-18,'Ring '+(i+1));});
+  s+=txt(X(endL),y-18,'P1')+txt(X(endR),y-18,'P2');
+  if(filtShowDims){s+=txt(450,96,'Longitudinal cut through ring centres');s+=txt(X(left-io/2),y-38,'gᵢₒ');centers.slice(0,-1).forEach(c=>s+=txt(X(c+ro+gap/2),y-38,'g₁₂'));s+=txt(X(-bx)+5,y+hh+24,'h = '+p.h+' mm',12,'start');}
+ }else{
+  // Orthographic projection. Dimension compression affects drawing only.
+  const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const scale=Math.min(740/(2*(Math.abs(ca)*bx+Math.abs(sa)*by)),245/(2*(Math.abs(sa)*bx+Math.abs(ca)*by)*sp+h*cp))*zoom;
+  const P=(x,y,z=0)=>[450+(x*ca-y*sa)*scale,170+(x*sa+y*ca)*sp*scale-z*cp*scale];
+  const path=pts=>pts.map((a,i)=>(i?'L':'M')+a.map(fmt).join(' ')).join(' ')+'Z';
+  const poly=(pts,fill,stroke)=>'<path d="'+path(pts)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.2" stroke-linejoin="round"/>';
+  const corners=[[-bx,-by],[bx,-by],[bx,by],[-bx,by]];
+  const board=z=>corners.map(c=>P(c[0],c[1],z));
+  s+=poly(board(-h-2),'#a88555','#8c6b40');
+  const faces=corners.map((a,i)=>{const b=corners[(i+1)%4];return {depth:((a[0]+b[0])*sa+(a[1]+b[1])*ca)/2,pts:[P(a[0],a[1],0),P(b[0],b[1],0),P(b[0],b[1],-h),P(a[0],a[1],-h)],ground:[P(a[0],a[1],-h),P(b[0],b[1],-h),P(b[0],b[1],-h-2),P(a[0],a[1],-h-2)]};}).sort((a,b)=>a.depth-b.depth);
+  for(const f of faces){s+=poly(f.ground,'#a88555','#8c6b40')+poly(f.pts,'#a9d5d3','#72a7ae');}
+  s+=poly(board(0),substrate,'#72a7ae');
+  const trace=(a,b)=>poly([[a,-w/2],[b,-w/2],[b,w/2],[a,w/2]].map(c=>P(c[0],c[1],.8)),copper,cuEdge);
+  s+=trace(endL,left-io)+trace(right+io,endR);
+  const circle=(c,rad)=>Array.from({length:65},(_,i)=>P(c+rad*Math.cos(2*Math.PI*i/64),rad*Math.sin(2*Math.PI*i/64),.8));
+  centers.forEach((c,i)=>{
+   s+='<path d="'+path(circle(c,ro))+path(circle(c,ri))+'" fill="'+copper+'" fill-rule="evenodd" stroke="'+cuEdge+'" stroke-width="1.1"/>';
+   const pos=P(c,0,1);s+=txt(pos[0],pos[1]+4,'Ring '+(i+1),12);
+  });
+  for(const [x,label] of [[endL,'P1'],[endR,'P2']]){
+   const pos=P(x,0,1);s+='<circle cx="'+fmt(pos[0])+'" cy="'+fmt(pos[1])+'" r="3.5" fill="#fff" stroke="'+blue+'" stroke-width="1.7"/>'+txt(pos[0],pos[1]-12,label);
+  }
+  if(filtShowDims){
+   const line=(a,b,t)=>{const d=P(...a),e=P(...b);s+='<path d="M'+d.map(fmt).join(' ')+' L'+e.map(fmt).join(' ')+'" stroke="'+blue+'" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>'+txt((d[0]+e[0])/2,(d[1]+e[1])/2-7,t,12);};
+   line([centers[0],0,1],[centers[0],-r,1],'R');
+   line([left-io,0,1],[left,0,1],'gᵢₒ');
+   centers.slice(0,-1).forEach(c=>line([c+ro,0,1],[c+ro+gap,0,1],'g₁₂'));
+  }
+ }
+ mount.innerHTML=s+'</svg>';
+}
+function stylizeTop(){
+ const svg=$('filt-geo-svg').querySelector('svg');if(!svg)return;
+ const stopColors={'pcbGrad':['#d6edeb','#c9e8e6','#b6dcda'],'cuGrad':['#f2c778','#e8b75e','#dca74e','#c89441','#b47d30'],'padGrad':['#f6d89b','#dca74e','#b47d30']};
+ Object.keys(stopColors).forEach(id=>all('#'+id+' stop',svg).forEach((st,i)=>st.setAttribute('stop-color',stopColors[id][i])));
+ all('#pcbTex line',svg).forEach(n=>n.setAttribute('stroke','#80b7b7'));
+ // The old feed strokes ended at the ring edge. Shorten only visual strokes
+ // so capacitive coupling is visibly separated, even at a tiny computed gap.
+ const rings=all('circle[stroke="url(#cuGrad)"]',svg);
+ const feeds=all('line[stroke="url(#cuGrad)"]',svg);
+ if(rings.length&&feeds.length===2){
+  const ringEdge=(n,dir)=>Number(n.getAttribute('cx'))+dir*(Number(n.getAttribute('r'))+Number(n.getAttribute('stroke-width'))/2);
+  feeds[0].setAttribute('x2',ringEdge(rings[0],-1)-5);feeds[1].setAttribute('x1',ringEdge(rings[rings.length-1],1)+5);
+  feeds.forEach(n=>n.setAttribute('stroke-linecap','butt'));
+ }
+ all('text',svg).forEach(t=>{const old=t.getAttribute('fill')||'';if(old!=='#1e8a52'&&old!=='#6d4dc7')t.setAttribute('fill',blue);});
+}
+function refresh(p){
+ if(!p)return;latest=p;stylizeTop();
+ $('mw-geo-caption').textContent='N = '+p.N+'  ·  R = '+p.R.toFixed(3)+' mm  ·  W = '+p.W+' mm  ·  h = '+p.h+' mm  ·  gᵢₒ ≈ '+p.g_io.toFixed(3)+' mm  ·  g₁₂ ≈ '+p.g12.toFixed(3)+' mm';
+ if(view!=='top')renderProjected(p);
+}
+const nativeDraw=drawFiltGeo;drawFiltGeo=function(p){nativeDraw.apply(this,arguments);refresh(p);};
+function chooseView(v){
+ view=v;mount.dataset.view=v;mount.hidden=v==='top';$('filt-geo-svg').hidden=v!=='top';
+ all('.mw-segments button').forEach(b=>{b.classList.toggle('on',b.dataset.view===v);b.setAttribute('aria-pressed',String(b.dataset.view===v));});
+ all('[data-camera]').forEach(b=>b.disabled=v==='top'||(v==='cross'&&b.dataset.camera!=='reset'));
+ $('mw-camera-note').textContent=v==='3d'?'Drag or use arrow keys to rotate':v==='top'?'Top view · animated ring energy':'Longitudinal cross-section · through ring centres';
+ mount.tabIndex=v==='3d'?0:-1;
+ if(latest&&v!=='top')renderProjected(latest);
+}
+all('.mw-segments button').forEach(b=>b.addEventListener('click',()=>chooseView(b.dataset.view)));
+all('[data-camera]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.camera;if(a==='reset'){yaw=-.27;pitch=.62;zoom=1;}else zoom=clamp(zoom*(a==='in'?1.12:1/1.12),.65,1.7);if(latest)renderProjected(latest);}));
+mount.addEventListener('pointerdown',e=>{if(view!=='3d'||e.button!==0)return;drag={x:e.clientX,y:e.clientY};mount.setPointerCapture(e.pointerId);});
+mount.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.009;pitch=clamp(pitch+(e.clientY-drag.y)*.009,.22,1.45);drag={x:e.clientX,y:e.clientY};if(latest)renderProjected(latest);});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>mount.addEventListener(ev,()=>drag=null));
+mount.addEventListener('keydown',e=>{if(view!=='3d'||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=.1;if(e.key==='ArrowRight')yaw+=.1;if(e.key==='ArrowUp')pitch=clamp(pitch-.1,.22,1.45);if(e.key==='ArrowDown')pitch=clamp(pitch+.1,.22,1.45);if(latest)renderProjected(latest);});
+const nativeDims=toggleFiltDims;toggleFiltDims=function(){nativeDims.apply(this,arguments);$('dimToggle').setAttribute('aria-pressed',String(filtShowDims));};
+$('dimToggle').setAttribute('aria-pressed','false');chooseView('3d');
+})();
+</script></body>
 </html>
