@@ -1,16 +1,15 @@
-1. Click the "Concept" tab to read the basic theory of the ring resonator bandpass filter.
-2. Click the "Formula" tab to note down the relevant design and resonance formulas.
-3. Click the "Why 50 Ω?" tab to understand why 50 Ω is used as the standard reference impedance.
-4. Click the "Design & Simulation" tab to open the design and simulation dashboard.
-5. Enter the design parameters (W, h, εr, tanδ, f0, BW, filter order N, ripple) in Panel 1 (Design Parameters).
-6. Observe the ring filter layout updating live in Panel 2 (Live Geometry View), and use the "DIMS" toggle to view dimension annotations.
-7. Note the live-calculated values shown in Panel 3 (Live Design Values).
-8. Click the "Run Simulation" button to generate the S-parameter response.
-9. Observe the S-Parameters (Magnitude) graph showing |S21| and |S11| in Panel 4.
-10. Observe the VSWR curve in Panel 5.
-11. Observe the reflection coefficient locus on the Smith Chart in Panel 6.
-12. Observe the equivalent circuit diagram and its computed values in Panel 7.
-13. Select "Electric Field" or "Magnetic Field" mode and move the frequency slider to observe the Field Distribution in Panel 8.
-14. Change one design parameter at a time and click "Run Simulation" again to observe its effect on the filter response.
-15. Use the "Reset" button to restore the default design values if needed.
-16. Record all observations and write a conclusion based on the results obtained.
+## Procedure
+
+1. Click the **Concept** tab to review the ring resonator bandpass filter, its operating principle, coupling mechanism, and model limitations. Open **Formulas** to review the design equations. Read the explanation of impedance matching in **Why 50 Ω?**, then select **Design and Simulation**.
+2. Under **Design Parameters**, set strip width (W) to 3 mm, substrate height (h) to 1.6 mm, relative permittivity to 4.4, and loss tangent to 0.02. Set centre frequency to 2.4 GHz, bandwidth to 200 MHz, filter order (N) to 2, and Chebyshev ripple to 0.5 dB.
+3. Keep the frequency sweep at 1.8–3.0 GHz (201 points) and click **Run Simulation**. Record the ring radius (R), fractional bandwidth (FBW), external quality factor (Qe), coupling coefficient (k₁₂), input/output coupling gap, inter-ring coupling gap, unloaded quality factor (Qu), and estimated insertion loss from **Live design values**.
+4. Examine **3D View**, **Top View**, and **Cross-section** in the geometry preview. Enable **Dimensions** to identify the ring radius, strip width, and coupling gaps. Drag to rotate the 3D view and use +/− to zoom.
+5. Open **S-parameters** under **Results & Analysis**. Hover over the plots to record S₁₁ and S₂₁ magnitudes (dB) at 2.4 GHz and at frequencies outside the passband. Compare the network response with the ideal lossless Chebyshev response and observe the shaded target passband.
+6. Open **VSWR** and observe its variation across the passband and stopbands. Record the VSWR at 2.4 GHz. Open **Smith Chart** and examine the reflection-coefficient locus and its start, centre, and stop frequency markers. Relate the position of the centre-frequency marker to impedance matching.
+7. Open **Equivalent Circuit**. Examine the coupled-resonator network and record the equivalent inductance (Leq), capacitance (Ceq), input/output coupling capacitance (Cio), and inter-resonator coupling capacitance (C₁₂). Relate these values to the filter geometry and coupling.
+8. Open **Field Distribution** and select **Electric Field (E)** and **Magnetic Field (H)** in turn. Use the frequency slider to examine the field patterns near 2.4 GHz and outside the passband. Compare the relative energy distribution in the rings at these frequencies.
+9. Change only the bandwidth to 100 MHz and click **Run Simulation**. Record the new FBW, Qe, k₁₂, coupling gaps, and estimated insertion loss. Compare the S-parameter response with the original 200 MHz design.
+10. Restore the bandwidth to 200 MHz, change the filter order to 3, and run the simulation. Examine the three-ring geometry and equivalent circuit. Compare the passband response and stopband attenuation with the two-ring filter.
+11. Restore the filter order to 2, change only the loss tangent to 0.001, and run the simulation. Compare the unloaded quality factor, estimated insertion loss, and S₂₁ magnitude at 2.4 GHz with the original design. Distinguish the reduced-loss case from the ideal lossless reference curve.
+12. Restore the loss tangent to 0.02, change only the centre frequency to 2.6 GHz, and run the simulation with the same sweep. Record the new ring radius and observe the shift in the passband. Summarize the effects of centre frequency, bandwidth, filter order, and dielectric loss on the ring filter response.
+
